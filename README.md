@@ -40,8 +40,10 @@ Requirements: Python 3.11+, Node.js 20+, and npm.
 
 The API refuses lesson generation until a model endpoint is configured. Model
 credentials stay in the local `.env` file and are never sent to the browser.
-Wikipedia is the only research source in this initial slice; source text is
-treated as untrusted input.
+Topics and retrieved Wikipedia excerpts are sent to the Kaggle model you
+configure; completed lessons are stored in the local SQLite database. Wikipedia
+is the only research source in this initial slice, and source text is treated as
+untrusted input.
 
 ## Validate
 

@@ -1,6 +1,7 @@
-import json
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Iterator
 
 from app.schemas import Lesson
 
@@ -26,10 +27,15 @@ class LessonStore:
                 "ON lessons(created_at DESC)"
             )
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         connection = sqlite3.connect(self.database_path, timeout=10)
         connection.row_factory = sqlite3.Row
-        return connection
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
 
     def save(self, lesson: Lesson) -> None:
         with self._connect() as connection:

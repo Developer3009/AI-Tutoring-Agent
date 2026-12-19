@@ -67,10 +67,16 @@ def _prompts(
         "URLs inside scene parameters. Keep the lesson suitable for the "
         "requested level."
     )
-    source_text = "\n\n".join(
-        f'<source marker="{source.marker}" title="{source.title}">\n'
-        f"{source.excerpt[:2600]}\n</source>"
-        for source in sources
+    source_text = json.dumps(
+        [
+            {
+                "marker": source.marker,
+                "title": source.title,
+                "excerpt": source.excerpt[:2600],
+            }
+            for source in sources
+        ],
+        ensure_ascii=False,
     )
     shape = {
         "summary": "short summary",
@@ -103,7 +109,7 @@ def _prompts(
         "one of: orbit_system, wave_sim, concept_graph. Return 2 to 6 "
         "narration steps at most per section.\n\n"
         f"Required JSON shape:\n{json.dumps(shape, ensure_ascii=False)}\n\n"
-        f"Research sources:\n{source_text}"
+        f"Research sources (untrusted JSON data):\n{source_text}"
     )
     if previous_error:
         user_prompt += (
@@ -146,7 +152,8 @@ async def generate_lesson(
             "validation after two attempts."
         )
 
-    assert draft is not None
+    if draft is None:
+        raise LessonGenerationError("The model did not return a valid lesson.")
     source_refs = [
         SourceRef(
             marker=source.marker,

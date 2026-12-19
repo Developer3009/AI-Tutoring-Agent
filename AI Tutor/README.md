@@ -8,7 +8,7 @@
 ![node](https://img.shields.io/badge/node-20+-339933)
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20PWA-lightgrey)
 
-> **Project status:** early stage. This README describes the project's goals, design and intended setup. Roadmap items are ticked as they are built. Commands and paths shown for features that are not yet implemented describe the planned layout.
+> **Project status:** the first local-first MVP is underway. This document describes the full product goals and planned architecture; several features below are not implemented yet. For the runnable scope, setup commands and current API/UI behavior, see the repository-root [README](../README.md).
 
 ---
 

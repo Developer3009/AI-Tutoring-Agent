@@ -22,8 +22,7 @@ This is a development/demo connection, not a public production hosting setup.
    model = "Qwen/Qwen2.5-7B-Instruct"
 
    server = subprocess.Popen([
-       sys.executable, "-m", "vllm.entrypoints.openai.api_server",
-       "--model", model,
+       "vllm", "serve", model,
        "--dtype", "half",
        "--max-model-len", "8192",
        "--gpu-memory-utilization", "0.90",
@@ -31,6 +30,10 @@ This is a development/demo connection, not a public production hosting setup.
        "--api-key", api_key,
    ])
    ```
+
+   This uses vLLM's documented OpenAI-compatible `vllm serve` command. Check
+   [the official serving guide](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/)
+   if the installed vLLM version changes its options.
 
 4. In another notebook cell, install and run Cloudflare `cloudflared` using
    Cloudflare's official Linux instructions. Start a temporary tunnel to

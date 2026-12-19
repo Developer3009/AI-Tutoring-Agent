@@ -2,7 +2,9 @@
 
 > Type a topic. Get a cited, theory-plus-visual lesson with an interactive 2D/3D scene, side by side, and a tutor chat grounded in the same sources.
 
-This document is the complete blueprint: architecture, workflow, data model, APIs, repo layout, local setup, Kaggle GPU integration, deployment, scaling, security, and a build roadmap. Anyone can clone the repo and run it on their own PC.
+This document is the target product blueprint: architecture, workflow, data model, APIs, repo layout, Kaggle GPU integration, deployment, scaling, security, and a build roadmap. It includes planned components that are not implemented in the current MVP. See the repository-root [README](../README.md) for what runs today and how to set it up.
+
+> **Current implementation:** the initial vertical slice uses a local Next.js app, a FastAPI service, Wikipedia source retrieval, schema- and citation-validated lesson generation through an OpenAI-compatible Kaggle endpoint, and local SQLite lesson history. Its 2D and 3D visuals are fixed application-owned templates; the planned PostgreSQL/pgvector, Redis, worker queue, chat, quiz, and desktop packaging layers remain future work.
 
 ---
 

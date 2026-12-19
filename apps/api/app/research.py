@@ -65,7 +65,7 @@ class WikipediaSearch:
                 pages = extract_response.json()["query"]["pages"]
         except ResearchError:
             raise
-        except (httpx.HTTPError, KeyError, ValueError) as error:
+        except (httpx.HTTPError, KeyError, TypeError, ValueError) as error:
             raise ResearchError(
                 "Wikipedia research failed. Check your internet connection and "
                 "try again."

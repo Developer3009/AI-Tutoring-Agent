@@ -7,7 +7,9 @@ from app.main import create_app
 from app.research import ResearchSource
 
 
-def draft_json(citation: str = "[[S1]]") -> str:
+def draft_json(
+    citation: str = "[[S1]]", first_scene_template: str = "wave_sim"
+) -> str:
     return json.dumps(
         {
             "summary": "A concise, source-grounded lesson.",
@@ -18,7 +20,7 @@ def draft_json(citation: str = "[[S1]]") -> str:
                     "objective": "Understand the basic concept.",
                     "content_md": f"This is a supported explanation. {citation}",
                     "scene": {
-                        "template": "wave_sim",
+                        "template": first_scene_template,
                         "params": {
                             "amplitude": 1.0,
                             "frequency": 1.5,
@@ -120,6 +122,19 @@ def test_invalid_citation_is_retried_before_saving(tmp_path) -> None:
         assert len(client.get("/api/v1/lessons").json()) == 1
 
 
+def test_unsupported_scene_template_is_retried(tmp_path) -> None:
+    model = FakeModel([draft_json(first_scene_template="run_custom_code"), draft_json()])
+    with make_client(tmp_path, model) as client:
+        response = client.post(
+            "/api/v1/lessons",
+            json={"topic": "Wave motion", "level": "school"},
+        )
+
+        assert response.status_code == 201
+        assert model.calls == 2
+        assert response.json()["sections"][0]["scene"]["template"] == "wave_sim"
+
+
 def test_model_key_is_not_exposed_in_health_response(tmp_path) -> None:
     with make_client(tmp_path) as client:
         response = client.get("/api/v1/health")
@@ -127,6 +142,22 @@ def test_model_key_is_not_exposed_in_health_response(tmp_path) -> None:
         assert response.status_code == 200
         assert response.json()["model_configured"] is True
         assert "not-a-real-secret" not in response.text
+
+
+def test_missing_model_configuration_returns_actionable_error(tmp_path) -> None:
+    app = create_app(
+        settings=Settings(kaggle_llm_url="", kaggle_api_key=""),
+        research_provider=FakeResearch(),
+        database_path=tmp_path / "lessons.sqlite3",
+    )
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/lessons",
+            json={"topic": "Wave motion", "level": "school"},
+        )
+
+        assert response.status_code == 503
+        assert "KAGGLE_LLM_URL" in response.json()["detail"]
 
 
 def test_unknown_lesson_returns_404(tmp_path) -> None:
