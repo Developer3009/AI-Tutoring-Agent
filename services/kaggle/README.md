@@ -1,0 +1,54 @@
+# Kaggle model endpoint (development)
+
+The app and its database run on the user's computer. Kaggle runs only the model.
+This is a development/demo connection, not a public production hosting setup.
+
+## Notebook setup
+
+1. Create a Kaggle notebook with Internet enabled and an NVIDIA GPU runtime.
+   The initial endpoint uses CUDA/vLLM; it does not run on a TPU runtime.
+2. Add a Kaggle Secret named `KAGGLE_API_KEY`. Use a long random value and do
+   not print it in notebook output.
+3. Install a vLLM build compatible with the notebook's Python, CUDA, and GPU
+   runtime. Then start the OpenAI-compatible server:
+
+   ```python
+   import os
+   import subprocess
+   import sys
+   from kaggle_secrets import UserSecretsClient
+
+   api_key = UserSecretsClient().get_secret("KAGGLE_API_KEY")
+   model = "Qwen/Qwen2.5-7B-Instruct"
+
+   server = subprocess.Popen([
+       sys.executable, "-m", "vllm.entrypoints.openai.api_server",
+       "--model", model,
+       "--dtype", "half",
+       "--max-model-len", "8192",
+       "--gpu-memory-utilization", "0.90",
+       "--port", "8000",
+       "--api-key", api_key,
+   ])
+   ```
+
+4. In another notebook cell, install and run Cloudflare `cloudflared` using
+   Cloudflare's official Linux instructions. Start a temporary tunnel to
+   `http://127.0.0.1:8000`:
+
+   ```bash
+   cloudflared tunnel --url http://127.0.0.1:8000
+   ```
+
+5. Copy the generated `https://....trycloudflare.com` URL into the local
+   project's `.env` as `KAGGLE_LLM_URL`, and set the same secret as
+   `KAGGLE_API_KEY`. Set `KAGGLE_MODEL` to the model ID served by vLLM, then
+   restart the local API.
+
+The temporary URL changes when the notebook restarts. Stop the notebook when
+you are done. The tunnel URL and API key are credentials: do not publish them,
+commit them, or paste them into the frontend.
+
+Kaggle runtime packages and GPU availability vary. If vLLM cannot install or
+start in the selected runtime, the API will report the model as unavailable;
+do not assume that a GPU notebook can also run this CUDA-based endpoint on TPU.
