@@ -24,7 +24,7 @@ This is a development/demo connection, not a public production hosting setup.
    server = subprocess.Popen([
        "vllm", "serve", model,
        "--dtype", "half",
-       "--max-model-len", "4096",
+       "--max-model-len", "8192",
        "--gpu-memory-utilization", "0.88",
        "--port", "8000",
        "--api-key", api_key,
