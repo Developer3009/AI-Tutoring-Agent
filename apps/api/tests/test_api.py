@@ -122,6 +122,20 @@ def test_invalid_citation_is_retried_before_saving(tmp_path) -> None:
         assert len(client.get("/api/v1/lessons").json()) == 1
 
 
+def test_single_bracket_citations_are_normalized_before_saving(tmp_path) -> None:
+    with make_client(tmp_path, FakeModel([draft_json("[S1]")])) as client:
+        response = client.post(
+            "/api/v1/lessons",
+            json={"topic": "Wave motion", "level": "school"},
+        )
+
+    assert response.status_code == 201
+    assert (
+        response.json()["sections"][0]["content_md"]
+        == "This is a supported explanation. [[S1]]"
+    )
+
+
 def test_unsupported_scene_template_is_retried(tmp_path) -> None:
     model = FakeModel([draft_json(first_scene_template="run_custom_code"), draft_json()])
     with make_client(tmp_path, model) as client:
