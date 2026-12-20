@@ -2,9 +2,10 @@
 
 The project is beginning as a local-first learning app. The first working slice
 connects a local web interface and FastAPI service to a model endpoint you run
-in a Kaggle notebook. Lessons are researched from Wikipedia, generated as
-validated JSON, and stored locally in SQLite. Visuals use application-owned
-templates; the model cannot return executable scene code.
+in a Kaggle notebook. Lessons are researched from Wikipedia or, when configured,
+Tavily web search; they are generated as validated JSON and stored locally in
+SQLite. Visuals use application-owned templates; the model cannot return
+executable scene code.
 
 The design documents under [`AI Tutor/`](./AI%20Tutor/) describe the wider
 planned product. Desktop installers, multi-provider routing, vector search,
@@ -40,10 +41,14 @@ Requirements: Python 3.11+, Node.js 20+, and npm.
 
 The API refuses lesson generation until a model endpoint is configured. Model
 credentials stay in the local `.env` file and are never sent to the browser.
-Topics and retrieved Wikipedia excerpts are sent to the Kaggle model you
-configure; completed lessons are stored in the local SQLite database. Wikipedia
-is the only research source in this initial slice, and source text is treated as
-untrusted input.
+Topics and retrieved source excerpts are sent to the Kaggle model you configure;
+completed lessons are stored locally in the SQLite database. Wikipedia search
+works by default. To use broader web search, create a Tavily API key and set
+`TAVILY_API_KEY` in the repository-root `.env`, then restart the API. The
+[Tavily Search API](https://docs.tavily.com/documentation/api-reference/endpoint/search)
+is selected automatically, and `/api/v1/health` reports the active provider.
+Search provider credentials stay server-side, and retrieved source text is
+treated as untrusted input.
 
 ## Validate
 

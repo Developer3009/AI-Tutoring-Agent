@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from app.research import ResearchSource
+from app.research import ResearchSource, TavilySearch, WikipediaSearch
 
 
 def draft_json(
@@ -142,6 +142,41 @@ def test_model_key_is_not_exposed_in_health_response(tmp_path) -> None:
         assert response.status_code == 200
         assert response.json()["model_configured"] is True
         assert "not-a-real-secret" not in response.text
+
+
+def test_tavily_is_selected_when_api_key_is_configured(tmp_path) -> None:
+    app = create_app(
+        settings=Settings(
+            kaggle_llm_url="https://example.trycloudflare.com",
+            kaggle_api_key="not-a-real-secret",
+            tavily_api_key="not-a-real-search-secret",
+        ),
+        model_client=FakeModel(),
+        database_path=tmp_path / "lessons.sqlite3",
+    )
+
+    with TestClient(app) as client:
+        response = client.get("/api/v1/health")
+
+    assert response.status_code == 200
+    assert response.json()["search_provider"] == "tavily"
+    assert "not-a-real-search-secret" not in response.text
+    assert isinstance(app.state.research_provider, TavilySearch)
+
+
+def test_wikipedia_is_default_when_tavily_key_is_missing(tmp_path) -> None:
+    app = create_app(
+        settings=Settings(
+            kaggle_llm_url="https://example.trycloudflare.com",
+            kaggle_api_key="not-a-real-secret",
+            tavily_api_key="",
+        ),
+        model_client=FakeModel(),
+        database_path=tmp_path / "lessons.sqlite3",
+    )
+
+    assert app.state.search_provider == "wikipedia"
+    assert isinstance(app.state.research_provider, WikipediaSearch)
 
 
 def test_missing_model_configuration_returns_actionable_error(tmp_path) -> None:

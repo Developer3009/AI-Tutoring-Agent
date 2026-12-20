@@ -4,7 +4,7 @@
 
 This document is the target product blueprint: architecture, workflow, data model, APIs, repo layout, Kaggle GPU integration, deployment, scaling, security, and a build roadmap. It includes planned components that are not implemented in the current MVP. See the repository-root [README](../README.md) for what runs today and how to set it up.
 
-> **Current implementation:** the initial vertical slice uses a local Next.js app, a FastAPI service, Wikipedia source retrieval, schema- and citation-validated lesson generation through an OpenAI-compatible Kaggle endpoint, and local SQLite lesson history. Its 2D and 3D visuals are fixed application-owned templates; the planned PostgreSQL/pgvector, Redis, worker queue, chat, quiz, and desktop packaging layers remain future work.
+> **Current implementation:** the initial vertical slice uses a local Next.js app, a FastAPI service, Wikipedia retrieval by default with optional Tavily web search, schema- and citation-validated lesson generation through an OpenAI-compatible Kaggle endpoint, and local SQLite lesson history. Its 2D and 3D visuals are fixed application-owned templates; the planned PostgreSQL/pgvector, Redis, worker queue, chat, quiz, and desktop packaging layers remain future work.
 
 ---
 

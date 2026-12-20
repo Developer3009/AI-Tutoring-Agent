@@ -12,7 +12,7 @@ from app.pipeline import (
     ResearchProvider,
     generate_lesson,
 )
-from app.research import ResearchError, WikipediaSearch
+from app.research import ResearchError, TavilySearch, WikipediaSearch
 from app.schemas import Lesson, LessonRequest
 from app.storage import LessonStore
 
@@ -28,7 +28,17 @@ def create_app(
     app = FastAPI(title="AI Tutoring Agent API", version="0.1.0")
     app.state.settings = app_settings
     app.state.model_client = model_client or OpenAICompatibleClient(app_settings)
-    app.state.research_provider = research_provider or WikipediaSearch()
+    tavily_api_key = app_settings.tavily_api_key.get_secret_value().strip()
+    app.state.research_provider = research_provider or (
+        TavilySearch(tavily_api_key) if tavily_api_key else WikipediaSearch()
+    )
+    app.state.search_provider = (
+        "custom"
+        if research_provider is not None
+        else "tavily"
+        if tavily_api_key
+        else "wikipedia"
+    )
     app.state.lesson_store = LessonStore(
         database_path or app_settings.visualtutor_database_path
     )
@@ -52,6 +62,7 @@ def create_app(
             "database": "ok",
             "model_configured": configured,
             "model": request.app.state.settings.kaggle_model,
+            "search_provider": request.app.state.search_provider,
         }
 
     @app.get("/api/v1/lessons")
