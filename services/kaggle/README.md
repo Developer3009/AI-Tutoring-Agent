@@ -19,17 +19,21 @@ This is a development/demo connection, not a public production hosting setup.
    from kaggle_secrets import UserSecretsClient
 
    api_key = UserSecretsClient().get_secret("KAGGLE_API_KEY")
-   model = "Qwen/Qwen2.5-7B-Instruct"
+   model = "Qwen/Qwen2.5-3B-Instruct"
 
    server = subprocess.Popen([
        "vllm", "serve", model,
        "--dtype", "half",
-       "--max-model-len", "8192",
-       "--gpu-memory-utilization", "0.90",
+       "--max-model-len", "4096",
+       "--gpu-memory-utilization", "0.88",
        "--port", "8000",
        "--api-key", api_key,
    ])
    ```
+
+   For a runnable, end-to-end Kaggle notebook that checks the GPU, loads
+   `HF_TOKEN` and `KAGGLE_API_KEY` from Kaggle Secrets, starts vLLM, tests JSON
+   generation, and opens a temporary tunnel, use [`KAGGLE_LLM.ipynb`](../../KAGGLE_LLM.ipynb).
 
    This uses vLLM's documented OpenAI-compatible `vllm serve` command. Check
    [the official serving guide](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/)
@@ -44,9 +48,9 @@ This is a development/demo connection, not a public production hosting setup.
    ```
 
 5. Copy the generated `https://....trycloudflare.com` URL into the local
-   project's `.env` as `KAGGLE_LLM_URL`, and set the same secret as
-   `KAGGLE_API_KEY`. Set `KAGGLE_MODEL` to the model ID served by vLLM, then
-   restart the local API.
+   project's `.env` as `KAGGLE_LLM_URL`, and set `KAGGLE_MODEL` to
+   `Qwen/Qwen2.5-3B-Instruct`. `KAGGLE_API_KEY` in the local `.env` must match
+   the Kaggle Secret used by vLLM. Restart the local API.
 
 The temporary URL changes when the notebook restarts. Stop the notebook when
 you are done. The tunnel URL and API key are credentials: do not publish them,

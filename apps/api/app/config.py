@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     kaggle_llm_url: str = ""
     kaggle_api_key: SecretStr = SecretStr("")
-    kaggle_model: str = "Qwen/Qwen2.5-7B-Instruct"
+    kaggle_model: str = "Qwen/Qwen2.5-3B-Instruct"
     tavily_api_key: SecretStr = SecretStr("")
     visualtutor_database_path: Path = (
         Path.home() / ".local/share/visualtutor/lessons.sqlite3"
